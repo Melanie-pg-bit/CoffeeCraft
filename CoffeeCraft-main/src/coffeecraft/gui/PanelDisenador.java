@@ -481,6 +481,8 @@ public class PanelDisenador extends JPanel implements Actualizable, Personalizad
             pedido.agregarBebida(carrito.get(i));
         }
         carrito.clear();
+        ctx.anotar("Pedido #" + pedido.getId() + " registrado para " + u.getNombre()
+            + " (" + Estilo.moneda(pedido.calcularTotal()) + ")");
         ctx.guardar();
         ctx.actualizarTodo();
         return pedido;

@@ -144,10 +144,10 @@ public class PanelPedidos extends JPanel implements Actualizable {
             return;
         }
         int id = f.pedido.getId();
-        f.pedido.cambiarEstado(f.pedido.getEstado().siguiente());
+        EstadoPedido anterior = f.pedido.getEstado();
+        f.pedido.cambiarEstado(anterior.siguiente());
+        ctx.anotar("Pedido #" + id + ": " + anterior.getEtiqueta() + " -> " + f.pedido.getEstado().getEtiqueta());
         ctx.guardar();
-        ctx.actualizarTodo();
-        seleccionarPorId(id);
     }
 
     private void seleccionarPorId(int id) {
