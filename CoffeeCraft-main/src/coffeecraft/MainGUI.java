@@ -16,6 +16,8 @@ import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
+import coffeecraft.gui.DialogoLogin;
+import coffeecraft.servicio.Sesion;
 
 /** Punto de entrada de la aplicación con interfaz gráfica. */
 public class MainGUI {
@@ -27,7 +29,19 @@ public class MainGUI {
         final File archivo = new File("coffeecraft.dat");
         final Contexto ctx = new Contexto(cargarOCrearDatos(catalogo, archivo), catalogo, archivo);
 
-        SwingUtilities.invokeLater(() -> new VentanaPrincipal(ctx).setVisible(true));
+        SwingUtilities.invokeLater(() -> iniciarSesion(ctx));
+    }
+
+    /** Pide usuario y contraseña; si son correctos abre la ventana principal, si no cierra el programa. */
+    static void iniciarSesion(final Contexto ctx) {
+        Sesion sesion = DialogoLogin.mostrar();
+        if (sesion == null) {
+            System.exit(0);
+        }
+        ctx.olvidarVistas();
+        ctx.setSesion(sesion);
+        ctx.anotar("Inicio de sesión (turno " + sesion.getTurno() + ")");
+        new VentanaPrincipal(ctx, () -> iniciarSesion(ctx)).setVisible(true);
     }
 
     /** Si existe coffeecraft.dat se cargan los datos guardados; si no, se crean datos de ejemplo. */
