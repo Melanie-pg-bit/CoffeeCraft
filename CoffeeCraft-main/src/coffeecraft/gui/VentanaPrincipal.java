@@ -29,8 +29,11 @@ public class VentanaPrincipal extends JFrame implements Navegador {
     public static final String DISENAR = "DISENAR";
     public static final String CLIENTES = "CLIENTES";
     public static final String PEDIDOS = "PEDIDOS";
+    public static final String BITACORA = "BITACORA";
+    public static final String RESPALDOS = "RESPALDOS";
 
     private final Contexto ctx;
+    private final BarraEstado barraEstado;
     private final CardLayout cartas = new CardLayout();
     private final JPanel contenido = new JPanel(cartas);
     private final JPanel navegacion = new JPanel();
@@ -38,15 +41,20 @@ public class VentanaPrincipal extends JFrame implements Navegador {
     private final Map<String, JPanel> pantallas = new HashMap<>();
 
     public VentanaPrincipal(Contexto ctx) {
+        this(ctx, null);
+    }
+
+    /** @param alCerrarSesion qué hacer al elegir "Cerrar sesión" (null: no hace nada). */
+    public VentanaPrincipal(Contexto ctx, Runnable alCerrarSesion) {
         super("CoffeeCraft - Café a tu medida");
         this.ctx = ctx;
         ctx.setVentana(this);
 
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                VentanaPrincipal.this.ctx.guardar(); // se guarda antes de cerrar
+                salir();
             }
         });
 
@@ -55,17 +63,49 @@ public class VentanaPrincipal extends JFrame implements Navegador {
         contenido.setBackground(Estilo.CREMA);
         add(contenido, BorderLayout.CENTER);
 
+        barraEstado = new BarraEstado(ctx);
+        ctx.registrar(barraEstado);
+        add(barraEstado, BorderLayout.SOUTH);
+
         PanelDisenador disenador = new PanelDisenador(ctx);
         agregarPantalla(DASHBOARD, "Dashboard", new PanelDashboard(ctx));
         agregarPantalla(MENU, "Menú", new PanelMenu(ctx, this, disenador));
         agregarPantalla(DISENAR, "Diseñar bebida", disenador);
         agregarPantalla(CLIENTES, "Clientes", new PanelClientes(ctx));
         agregarPantalla(PEDIDOS, "Pedidos", new PanelPedidos(ctx));
+        if (ctx.esAdministrador()) { // el barista no ve estas dos pantallas
+            agregarPantalla(BITACORA, "Bitácora", new PanelBitacora(ctx));
+            agregarPantalla(RESPALDOS, "Respaldos", new PanelRespaldos(ctx));
+        }
+
+        final Runnable cerrarSesion = () -> {
+            ctx.anotar("Cierre de sesión");
+            ctx.guardar();
+            dispose();
+            if (alCerrarSesion != null) {
+                alCerrarSesion.run();
+            }
+        };
+        setJMenuBar(new BarraMenu(ctx, this, cerrarSesion, this::salir));
 
         setMinimumSize(new Dimension(1100, 700));
         setSize(1240, 800);
         setLocationRelativeTo(null);
         ir(MENU);
+    }
+
+    /** Guarda, anota en la bitácora y cierra el programa. */
+    private void salir() {
+        ctx.anotar("Cierre del programa");
+        ctx.guardar();
+        dispose();
+        System.exit(0);
+    }
+
+    @Override
+    public void dispose() {
+        barraEstado.detener(); // detiene el reloj de la barra de estado
+        super.dispose();
     }
 
     private JPanel crearBarraLateral() {
@@ -114,6 +154,7 @@ public class VentanaPrincipal extends JFrame implements Navegador {
             ctx.registrar((Actualizable) panel);
         }
         BotonNav boton = new BotonNav(texto);
+        boton.setToolTipText("Ir a " + texto);
         boton.addActionListener(e -> ir(clave));
         botones.put(clave, boton);
         navegacion.add(boton);

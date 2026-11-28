@@ -56,6 +56,9 @@ public class PanelClientes extends JPanel implements Actualizable {
         JButton btnEliminar = Estilo.boton("Eliminar", Estilo.ROJO);
         JButton btnImportar = Estilo.boton("Importar CSV", Estilo.MARRON);
         JButton btnExportar = Estilo.boton("Exportar CSV", Estilo.MARRON);
+        btnEliminar.setEnabled(ctx.esAdministrador()); // el barista no puede eliminar clientes
+        btnEliminar.setToolTipText(ctx.esAdministrador() ? "Elimina al cliente y sus pedidos"
+                : "Solo el administrador puede eliminar clientes");
         derecha.add(btnNuevo);
         derecha.add(btnEditar);
         derecha.add(btnEliminar);
