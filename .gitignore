@@ -1,0 +1,6 @@
+bitacora.log
+coffeecraft.cfg
+coffeecraft.dat.mio
+*.class
+out/
+bin/
