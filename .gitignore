@@ -1,6 +1,10 @@
-bitacora.log
-coffeecraft.cfg
-coffeecraft.dat.mio
-*.class
 out/
 bin/
+*.dat
+*.log
+*.cfg
+*.csv
+bd.properties
+respaldos/
+ticket_pedido_*.txt
+reporte*.html
