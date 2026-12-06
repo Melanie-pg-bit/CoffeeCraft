@@ -1,0 +1,9 @@
+out/
+bin/
+*.dat
+*.log
+*.cfg
+bd.properties
+respaldos/
+ticket_pedido_*.txt
+reporte*.html

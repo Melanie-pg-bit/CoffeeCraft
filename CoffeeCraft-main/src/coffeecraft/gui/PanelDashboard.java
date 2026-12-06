@@ -4,8 +4,6 @@ import coffeecraft.modelo.EstadoPedido;
 import coffeecraft.modelo.Tamano;
 import coffeecraft.modelo.TipoBebida;
 import coffeecraft.modelo.Usuario;
-import coffeecraft.persistencia.ConexionBD;
-import coffeecraft.persistencia.SincronizadorBD;
 import coffeecraft.servicio.Reportes;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -14,10 +12,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
-import java.sql.SQLException;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -54,16 +50,7 @@ public class PanelDashboard extends JPanel implements Actualizable {
         setBackground(Estilo.CREMA);
         setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
-        JPanel cabecera = new JPanel(new BorderLayout());
-        cabecera.setOpaque(false);
-        cabecera.add(Estilo.encabezado("Dashboard", "Resumen de clientes, pedidos e ingresos"), BorderLayout.WEST);
-        JButton btnBD = Estilo.boton("Sincronizar con base de datos", Estilo.MARRON);
-        btnBD.addActionListener(e -> sincronizarBD());
-        JPanel derecha = new JPanel(new BorderLayout());
-        derecha.setOpaque(false);
-        derecha.add(btnBD, BorderLayout.NORTH);
-        cabecera.add(derecha, BorderLayout.EAST);
-        add(cabecera, BorderLayout.NORTH);
+        add(Estilo.encabezado("Dashboard", "Resumen del negocio"), BorderLayout.NORTH);
 
         JPanel contenido = new JPanel(new GridBagLayout());
         contenido.setOpaque(false);
@@ -208,16 +195,6 @@ public class PanelDashboard extends JPanel implements Actualizable {
                 fila[j + 1] = Estilo.moneda(matriz[i][j]);
             }
             modeloMatriz.addRow(fila);
-        }
-    }
-
-    private void sincronizarBD() {
-        try {
-            String mensaje = new SincronizadorBD(new ConexionBD()).sincronizar(ctx.getDatos().getUsuarios());
-            Dialogos.info(this, mensaje);
-        } catch (SQLException e) {
-            Dialogos.error(this, "No se pudo sincronizar con la base de datos.\n" + e.getMessage()
-                    + "\n\nVerifica que el driver sqlite-jdbc esté agregado al proyecto.");
         }
     }
 }

@@ -138,3 +138,36 @@ java -cp "out:sqlite-jdbc.jar" coffeecraft.MainGUI
 
 Morales Yapu, Hillary Fernanda · Gomez Huaman, Melany Yaritza · Paredes Gonzales, Melanie Grace
 EPIS – UNSA 2026
+
+# CoffeeCraft – Café a tu medida
+Sistema de personalización de pedidos de café en **Java puro** (Swing). UNSA – EPIS, 2026.
+Autoras: Morales Yapu Hillary Fernanda · Gomez Huaman Melany Yaritza · Paredes Gonzales Melanie Grace
+
+## Qué hace
+- Diseñar bebidas (tipo, grano, tamaño, temperatura, agregados) con precio y tiempo en vivo.
+- Clientes, pedidos con estados y descuentos (frecuente / sin descuento).
+- Login con roles (Administrador / Barista), bitácora, reporte HTML, resumen binario y respaldos de objetos.
+- **Base de datos relacional (PostgreSQL o MySQL) con JDBC**: guardar, cargar y consultar con SQL.
+
+## Requisitos
+- JDK 8 o superior.  - PostgreSQL o MySQL (solo para la pantalla "Base de datos").
+- Driver JDBC (.jar) en la carpeta `lib/` (ver `bd/MANUAL_CONEXION.md`).
+
+## Ejecutar
+    javac -encoding UTF-8 -cp "lib/*" -d out $(find src -name "*.java")
+    java -cp "out:lib/*" coffeecraft.Main        (en Windows usa ";" en vez de ":")
+Usuarios de prueba: admin / admin123 · barista / cafe123
+
+## Base de datos
+Tablas: cliente, pedido, bebida, grano, agregado, bebida_agregado (script en `bd/01_esquema.sql`).
+Datos de ejemplo: `bd/02_datos.sql`. Consultas: `bd/03_consultas.sql`.
+En la app: menú *Base de datos* (Ctrl+8, solo administrador): configurar conexión, crear tablas,
+guardar/cargar y consola con 12 consultas de ejemplo (JOIN, GROUP BY, HAVING, LIKE, BETWEEN...).
+
+## Estructura
+- `modelo/` clases del dominio · `servicio/` reglas y reportes · `persistencia/` archivos y JDBC (DAO)
+- `gui/` pantallas Swing · `bd/` scripts SQL y manual
+
+## Pruebas realizadas
+Probado contra PostgreSQL 16 (guardar/cargar idénticos, 12 consultas, rollback, cascada).
+MySQL: mismo SQL estándar, pendiente de probar en el equipo.
