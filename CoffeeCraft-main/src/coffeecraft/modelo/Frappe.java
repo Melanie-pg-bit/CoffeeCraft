@@ -40,4 +40,6 @@ public class Frappe extends Bebida {
     public String getDescripcion() {
         return descripcionBase() + " | Cubos de hielo: " + cubosHielo;
     }
+
+    @Override public int getExtra() { return cubosHielo; }
 }

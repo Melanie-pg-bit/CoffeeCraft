@@ -39,4 +39,6 @@ public class Cappuccino extends Bebida {
     public String getDescripcion() {
         return descripcionBase() + " | Capas de espuma: " + capasEspuma;
     }
+
+    @Override public int getExtra() { return capasEspuma; }
 }

@@ -39,4 +39,6 @@ public class Americano extends Bebida {
     public String getDescripcion() {
         return descripcionBase() + " | Agua: " + aguaMl + " ml";
     }
+
+    @Override public int getExtra() { return aguaMl; }
 }

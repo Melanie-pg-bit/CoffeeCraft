@@ -97,4 +97,7 @@ public abstract class Bebida implements Calculable, Personalizable, Serializable
     public String toString() {
         return getDescripcion();
     }
+
+    /** Valor de la opción propia de cada bebida (shots, ml de espuma, capas, ml de agua o cubos de hielo). */
+    public abstract int getExtra();
 }

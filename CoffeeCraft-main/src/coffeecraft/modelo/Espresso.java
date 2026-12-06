@@ -40,4 +40,6 @@ public class Espresso extends Bebida {
     public String getDescripcion() {
         return descripcionBase() + " | Shots: " + shots;
     }
+
+    @Override public int getExtra() { return shots; }
 }

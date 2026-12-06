@@ -39,4 +39,6 @@ public class Latte extends Bebida {
     public String getDescripcion() {
         return descripcionBase() + " | Espuma: " + espumaMl + " ml";
     }
+
+    @Override public int getExtra() { return espumaMl; }
 }
