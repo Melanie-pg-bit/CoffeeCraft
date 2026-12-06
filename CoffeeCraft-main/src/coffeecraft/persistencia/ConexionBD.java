@@ -1,50 +1,109 @@
 package coffeecraft.persistencia;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Properties;
 
 /**
- * Conexión JDBC. Por defecto usa SQLite (archivo coffeecraft.db); para eso hay que agregar
- * el jar del driver (sqlite-jdbc) al classpath del proyecto. Para MySQL basta cambiar la URL,
- * por ejemplo: jdbc:mysql://localhost:3306/coffeecraft?user=root&password=...
+ * Conexión JDBC configurable. Los datos (url, usuario y clave) se leen del archivo de texto
+ * bd.properties; si no existe se usan valores por defecto para PostgreSQL.
+ *
+ * Ejemplos de URL:
+ *   PostgreSQL: jdbc:postgresql://localhost:5432/coffeecraft
+ *   MySQL:      jdbc:mysql://localhost:3306/coffeecraft
+ *
+ * Hace falta agregar al proyecto el .jar del driver correspondiente (ver README).
  */
 public class ConexionBD {
-    public static final String URL_POR_DEFECTO = "jdbc:sqlite:coffeecraft.db";
+    public static final String ARCHIVO = "bd.properties";
+    public static final String URL_POR_DEFECTO = "jdbc:postgresql://localhost:5432/coffeecraft";
 
-    private final String url;
+    private String url = URL_POR_DEFECTO;
+    private String usuario = "postgres";
+    private String clave = "";
 
+    /** Lee bd.properties de la carpeta de ejecución (si existe). */
     public ConexionBD() {
-        this(URL_POR_DEFECTO);
+        this(new File(ARCHIVO));
     }
 
-    public ConexionBD(String url) {
+    public ConexionBD(File archivoConfig) {
+        if (archivoConfig.exists()) {
+            Properties p = new Properties();
+            try (FileInputStream in = new FileInputStream(archivoConfig)) {
+                p.load(in);
+                url = p.getProperty("url", url);
+                usuario = p.getProperty("usuario", usuario);
+                clave = p.getProperty("clave", clave);
+            } catch (IOException e) {
+                System.out.println("No se pudo leer " + archivoConfig + ": " + e.getMessage());
+            }
+        }
+    }
+
+    public ConexionBD(String url, String usuario, String clave) {
         this.url = url;
+        this.usuario = usuario;
+        this.clave = clave;
     }
 
+    public String getUrl() {
+        return url;
+    }
+
+    public String getUsuario() {
+        return usuario;
+    }
+
+    public String getClave() {
+        return clave;
+    }
+
+    /** Nombre corto del motor según la URL: "PostgreSQL", "MySQL" u "otro". */
+    public String motor() {
+        if (url.startsWith("jdbc:postgresql")) {
+            return "PostgreSQL";
+        }
+        if (url.startsWith("jdbc:mysql") || url.startsWith("jdbc:mariadb")) {
+            return "MySQL";
+        }
+        return "otro";
+    }
+
+    /** Abre una conexión nueva. Quien la pida debe cerrarla (try-with-resources). */
     public Connection abrir() throws SQLException {
-        return DriverManager.getConnection(url);
+        try {
+            return DriverManager.getConnection(url, usuario, clave);
+        } catch (SQLException e) {
+            String m = String.valueOf(e.getMessage());
+            if (m.contains("No suitable driver")) {
+                throw new SQLException("No se encontró el driver JDBC para " + url
+                        + ".\nAgrega el archivo .jar del driver al proyecto (carpeta lib).", e);
+            }
+            throw e;
+        }
     }
 
-    /** Crea las tablas si todavía no existen. */
-    public void crearTablas() throws SQLException {
-        try (Connection c = abrir(); Statement st = c.createStatement()) {
-            st.executeUpdate("CREATE TABLE IF NOT EXISTS clientes ("
-                    + "id INTEGER PRIMARY KEY, "
-                    + "nombre VARCHAR(100) NOT NULL, "
-                    + "email VARCHAR(100), "
-                    + "telefono VARCHAR(30), "
-                    + "direccion VARCHAR(150))");
-            st.executeUpdate("CREATE TABLE IF NOT EXISTS pedidos ("
-                    + "id INTEGER PRIMARY KEY, "
-                    + "cliente_id INTEGER NOT NULL, "
-                    + "fecha VARCHAR(30), "
-                    + "estado VARCHAR(20), "
-                    + "detalle VARCHAR(1000), "
-                    + "total DOUBLE, "
-                    + "minutos INTEGER, "
-                    + "FOREIGN KEY (cliente_id) REFERENCES clientes(id))");
+    /** Intenta conectarse y devuelve un texto como "PostgreSQL 16.4". */
+    public String probar() throws SQLException {
+        try (Connection c = abrir()) {
+            return c.getMetaData().getDatabaseProductName() + " " + c.getMetaData().getDatabaseProductVersion();
+        }
+    }
+
+    /** Guarda url, usuario y clave en bd.properties (texto plano: solo para uso académico). */
+    public void guardarConfig(File archivoConfig) throws IOException {
+        Properties p = new Properties();
+        p.setProperty("url", url);
+        p.setProperty("usuario", usuario);
+        p.setProperty("clave", clave);
+        try (FileOutputStream out = new FileOutputStream(archivoConfig)) {
+            p.store(out, "Conexion a la base de datos de CoffeeCraft");
         }
     }
 }
