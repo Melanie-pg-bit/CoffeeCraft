@@ -40,9 +40,10 @@ public class BarraMenu extends JMenuBar {
         agregarDestino(ir, navegador, "Diseñar bebida", VentanaPrincipal.DISENAR, KeyEvent.VK_3, ctrl);
         agregarDestino(ir, navegador, "Clientes", VentanaPrincipal.CLIENTES, KeyEvent.VK_4, ctrl);
         agregarDestino(ir, navegador, "Pedidos", VentanaPrincipal.PEDIDOS, KeyEvent.VK_5, ctrl);
-        if (ctx.esAdministrador()) { // estas dos pantallas solo existen para el administrador
+        if (ctx.esAdministrador()) { // estas tres pantallas solo existen para el administrador
             agregarDestino(ir, navegador, "Bitácora", VentanaPrincipal.BITACORA, KeyEvent.VK_6, ctrl);
             agregarDestino(ir, navegador, "Respaldos", VentanaPrincipal.RESPALDOS, KeyEvent.VK_7, ctrl);
+            agregarDestino(ir, navegador, "Base de datos", VentanaPrincipal.BASEDATOS, KeyEvent.VK_8, ctrl);
         }
         add(ir);
 

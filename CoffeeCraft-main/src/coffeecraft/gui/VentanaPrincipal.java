@@ -31,6 +31,7 @@ public class VentanaPrincipal extends JFrame implements Navegador {
     public static final String PEDIDOS = "PEDIDOS";
     public static final String BITACORA = "BITACORA";
     public static final String RESPALDOS = "RESPALDOS";
+    public static final String BASEDATOS = "BASEDATOS";
 
     private final Contexto ctx;
     private final BarraEstado barraEstado;
@@ -73,9 +74,10 @@ public class VentanaPrincipal extends JFrame implements Navegador {
         agregarPantalla(DISENAR, "Diseñar bebida", disenador);
         agregarPantalla(CLIENTES, "Clientes", new PanelClientes(ctx));
         agregarPantalla(PEDIDOS, "Pedidos", new PanelPedidos(ctx));
-        if (ctx.esAdministrador()) { // el barista no ve estas dos pantallas
+        if (ctx.esAdministrador()) { // el barista no ve estas tres pantallas
             agregarPantalla(BITACORA, "Bitácora", new PanelBitacora(ctx));
             agregarPantalla(RESPALDOS, "Respaldos", new PanelRespaldos(ctx));
+            agregarPantalla(BASEDATOS, "Base de datos", new PanelBaseDatos(ctx));
         }
 
         final Runnable cerrarSesion = () -> {
