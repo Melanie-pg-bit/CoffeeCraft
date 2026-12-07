@@ -8,6 +8,7 @@ import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -52,7 +53,11 @@ public class PanelMenu extends JPanel {
 
     private JPanel crearTarjeta(final TipoBebida tipo) {
         Estilo.Tarjeta t = new Estilo.Tarjeta(new BorderLayout(0, 12));
-        t.add(new IconoTaza(LIQUIDOS[tipo.ordinal()], tipo.soloFrio(), !tipo.soloFrio()), BorderLayout.NORTH);
+        JComponent foto = ImagenBebida.de(tipo); // tu foto en imagenes/<tipo>.png, si existe
+        if (foto == null) {
+            foto = new IconoTaza(LIQUIDOS[tipo.ordinal()], tipo.soloFrio(), !tipo.soloFrio());
+        }
+        t.add(foto, BorderLayout.NORTH);
 
         JPanel texto = new JPanel();
         texto.setOpaque(false);
